@@ -100,8 +100,8 @@ jobs:
         env:
           VITE_MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
         # No PATH_PREFIX: production builds emit relative asset URLs, so the same
-        # artifact works at the custom-domain root (https://malanxia.com/) and at
-        # the github.io project subpath (/workouts/).
+        # artifact works at the custom domain root (https://workouts.malanxia.com/)
+        # and at the github.io project subpath (/workouts/).
         run: pnpm build
 
       - name: Upload artifact
