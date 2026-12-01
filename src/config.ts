@@ -17,6 +17,10 @@ interface AppConfig {
   locale: Locale
   theme: 'light' | 'dark' | 'system'
   goals: Record<string, GoalConfig>
+  features?: {
+    /** 访客「登录 GitHub」入口；关闭时既不渲染按钮，也不读取本地凭证。 */
+    githubLogin?: boolean
+  }
 }
 
 const config = rawConfig as AppConfig
@@ -24,6 +28,7 @@ const config = rawConfig as AppConfig
 export const DEFAULT_LOCALE: Locale = config.locale ?? 'zh'
 export const DEFAULT_THEME: 'light' | 'dark' | 'system' = config.theme ?? 'system'
 export const GOALS: Record<string, GoalConfig> = config.goals ?? {}
+export const GITHUB_LOGIN_ENABLED: boolean = config.features?.githubLogin ?? false
 export const DEFAULT_GOAL: GoalConfig = GOALS.all ?? {
   yearly: 2000,
   monthly: 150,

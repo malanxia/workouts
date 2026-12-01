@@ -4,6 +4,7 @@ import type { SportFilter, Activity } from '../types'
 import { WORKOUT_TYPES } from '../types'
 import { useLocale } from '../hooks/useLocale'
 import { useGitHubAuthContext } from '../hooks/useGitHubAuthContext'
+import { GITHUB_LOGIN_ENABLED } from '../config'
 
 type Page = 'home' | 'tracks' | 'marathon'
 
@@ -297,8 +298,8 @@ export function Header({ typeFilters, setTypeFilters, dark, toggleTheme, activit
             {locale === 'zh' ? 'EN' : '中'}
           </button>
 
-          {/* GitHub Auth */}
-          <GitHubAuthDropdown />
+          {/* GitHub Auth — visitor entry, off unless config.yml enables it */}
+          {GITHUB_LOGIN_ENABLED && <GitHubAuthDropdown />}
         </div>
       </div>
     </header>

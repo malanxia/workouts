@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react'
 import type { GitHubUser } from '../types/checkin'
+import { GITHUB_LOGIN_ENABLED } from '../config'
 
 const STORAGE_TOKEN_KEY = 'checkin_github_token'
 const STORAGE_USER_KEY = 'checkin_github_user'
@@ -17,8 +18,14 @@ export interface GitHubAuthContextValue {
 const GitHubAuthContext = createContext<GitHubAuthContextValue | null>(null)
 
 export function GitHubAuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem(STORAGE_TOKEN_KEY))
+  // When the visitor entry is disabled (config.yml -> features.githubLogin), don't even
+  // read a cached token: that would fire a GitHub API call for every visitor and would
+  // still show the token-gated "sync" button on the profile card.
+  const [token, setToken] = useState<string | null>(() =>
+    GITHUB_LOGIN_ENABLED ? localStorage.getItem(STORAGE_TOKEN_KEY) : null
+  )
   const [user, setUser] = useState<GitHubUser | null>(() => {
+    if (!GITHUB_LOGIN_ENABLED) return null
     const s = localStorage.getItem(STORAGE_USER_KEY)
     return s ? (JSON.parse(s) as GitHubUser) : null
   })
@@ -45,6 +52,7 @@ export function GitHubAuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    if (!GITHUB_LOGIN_ENABLED) return
     if (!didInit.current && token && !user) {
       didInit.current = true
       void fetchUser(token)

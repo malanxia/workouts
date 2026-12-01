@@ -60,10 +60,18 @@ goals:
     weekly: 360     # 6 小时
     unit: time
 
+# ── 功能开关 ──────────────────────────────────────────────────────────────────
+# githubLogin: 右上角「登录 GitHub」访客入口。
+#   false（默认）→ 访客看不到该入口，也不会发起任何 GitHub API 请求；
+#                   数据同步完全由仓库里每天 08:00 的定时任务负责。
+#   true         → 恢复入口：访客可自行粘贴 GitHub PAT 触发一次同步（需要对该仓库
+#                   有 Contents 读写权限，实际上等于给访客写权限，不建议公开站点开启）。
+features:
+  githubLogin: false
+
 # ── 打卡模块 ──────────────────────────────────────────────────────────────────
-# 页面上的「同步数据」入口用这两个值查询 workflow 运行状态并触发同步。
-# 认证方式是访客手动输入 GitHub PAT（仅存本地 localStorage），不需要 OAuth App，
-# 因此原先的 githubClientId 已删除 —— 代码中也没有任何引用。
+# 上面的访客入口关闭后，这两个值仅作为仓库标识保留，不涉及任何认证。
+# 若把 features.githubLogin 改回 true，页面会用它们查询 workflow 运行状态并触发同步。
 # fork 后如果仓库名不是 workouts，记得同步修改这里。
 repoOwner: 'malanxia'
 repoName: 'workouts'
