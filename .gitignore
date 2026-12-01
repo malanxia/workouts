@@ -21,3 +21,12 @@ _site/
 config.yaml
 .venv/
 .pdm-python
+
+# Local secrets - never commit Mapbox / API tokens
+.env
+.env.local
+.env.*.local
+src/static/activities_xunji.json
+
+# Cached raw Xunji API responses (local backup only, keeps repo small)
+xunji_raw/

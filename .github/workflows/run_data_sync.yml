@@ -20,10 +20,10 @@ on:
       - requirements.txt
 
 env:
-  # please change to your own config.
-  RUN_TYPE: strava_web # support strava_web/strava/nike/garmin/garmin_cn/keep/only_gpx/only_fit/nike_to_strava/strava_to_garmin/strava_to_garmin_cn/garmin_to_strava/garmin_to_strava_cn/codoon, Please change the 'pass' it to your own
-  GITHUB_NAME: zhaohongxuan  # change to yours
-  GITHUB_EMAIL: hxzhenu@gmail.com # change to yours
+  # Dual-source setup: Keep for runs (GPS tracks) + Xunji for strength training.
+  RUN_TYPE: keep
+  GITHUB_NAME: malanxia
+  GITHUB_EMAIL: malanxia@users.noreply.github.com # GitHub noreply; change if you prefer your own email
 
   # IGNORE_BEFORE_SAVING: True # if you want to ignore some data before saving, set this to True
   IGNORE_START_END_RANGE: 0 # Unit meter
@@ -91,6 +91,26 @@ jobs:
         if: env.RUN_TYPE == 'keep'
         run: |
           python run_page/keep_sync.py ${{ secrets.KEEP_MOBILE }} ${{ secrets.KEEP_PASSWORD }} --with-gpx
+
+      # Xunji strength-training sync (keeps runs from Keep; only imports Workout type).
+      # Runs AFTER keep_sync because keep_sync regenerates activities.json with load()
+      # which would drop distance=0 Workouts - xunji_merge rebuilds with loadForMapping().
+      # --days 2 gives a 1-day overlap; re-imports are idempotent (same run_id updates).
+      # Step 1 may fail (API outage); step 2 ALWAYS runs so existing Workouts survive.
+      - name: Run sync Xunji script
+        if: env.RUN_TYPE == 'keep'
+        continue-on-error: true
+        env:
+          XUNJI_API_KEY: ${{ secrets.XUNJI_API_KEY }}
+        run: |
+          python run_page/xunji_sync.py --days 2 --out src/static/activities_xunji.json
+
+      - name: Merge Xunji data and rebuild activities.json
+        if: env.RUN_TYPE == 'keep'
+        env:
+          XUNJI_API_KEY: ${{ secrets.XUNJI_API_KEY }}
+        run: |
+          python run_page/xunji_merge.py --xunji src/static/activities_xunji.json
 
       - name: Run sync Strava script
         if: env.RUN_TYPE == 'strava'

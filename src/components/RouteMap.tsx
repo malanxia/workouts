@@ -4,8 +4,9 @@ import 'mapbox-gl/dist/mapbox-gl.css'
 import * as polyline from '@mapbox/polyline'
 import type { Activity } from '../types'
 
-const MAPBOX_TOKEN =
-  'pk.eyJ1IjoiYmVuLTI5IiwiYSI6ImNrZ3Q4Ym9mMDBqMGYyeXFvODV2dWl6YzQifQ.gSKoWF-fMjhzU67TuDezJQ'
+// Token is injected at build time via the VITE_MAPBOX_TOKEN env var
+// (local: .env.local; CI: the MAPBOX_TOKEN repo secret). Never hardcode a token here.
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || ''
 
 interface RouteMapProps {
   activities: Activity[]
@@ -27,6 +28,11 @@ export function RouteMap({ activities, selectedActivity, dark, onClearSelection 
 
     if (map.current) {
       map.current.setStyle(style)
+      return
+    }
+
+    if (!MAPBOX_TOKEN) {
+      console.warn('VITE_MAPBOX_TOKEN is not set; route map is disabled.')
       return
     }
 

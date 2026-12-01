@@ -9,7 +9,8 @@ import { useLocale } from '../hooks/useLocale'
 import { BrandingBar } from './BrandingBar'
 import { HighlightActivities } from './HighlightActivities'
 
-const MAPBOX_TOKEN = 'pk.eyJ1IjoiYmVuLTI5IiwiYSI6ImNrZ3Q4Ym9mMDBqMGYyeXFvODV2dWl6YzQifQ.gSKoWF-fMjhzU67TuDezJQ'
+// Injected at build time via VITE_MAPBOX_TOKEN (local .env.local / CI secret).
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || ''
 
 type SportType = 'Run' | 'Ride' | 'Hike' | 'Swim'
 
@@ -117,6 +118,10 @@ function TrackMap({ activity, activities, dark }: {
   useEffect(() => {
     if (!mapContainer.current) return
     if (map.current) { map.current.setStyle(style); return }
+    if (!MAPBOX_TOKEN) {
+      console.warn('VITE_MAPBOX_TOKEN is not set; route map is disabled.')
+      return
+    }
     mapboxgl.accessToken = MAPBOX_TOKEN
     mapReady.current = false
     map.current = new mapboxgl.Map({ container: mapContainer.current, style, center: [108, 35], zoom: 3 })

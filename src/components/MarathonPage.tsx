@@ -8,7 +8,8 @@ import type { Activity } from '../types'
 import { parseMovingTime, formatPace } from '../hooks/useActivities'
 import { useLocale } from '../hooks/useLocale'
 
-const MAPBOX_TOKEN = 'pk.eyJ1IjoiYmVuLTI5IiwiYSI6ImNrZ3Q4Ym9mMDBqMGYyeXFvODV2dWl6YzQifQ.gSKoWF-fMjhzU67TuDezJQ'
+// Injected at build time via VITE_MAPBOX_TOKEN (local .env.local / CI secret).
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || ''
 
 interface MarathonPageProps {
   activities: Activity[]
@@ -72,6 +73,10 @@ function TrackMapModal({ activity, dark, onClose }: { activity: Activity; dark?:
 
   useEffect(() => {
     if (!mapContainer.current) return
+    if (!MAPBOX_TOKEN) {
+      console.warn('VITE_MAPBOX_TOKEN is not set; route map is disabled.')
+      return
+    }
     mapboxgl.accessToken = MAPBOX_TOKEN
     const m = new mapboxgl.Map({ container: mapContainer.current, style, center: [108, 35], zoom: 4 })
     m.addControl(new mapboxgl.NavigationControl(), 'top-right')
