@@ -32,7 +32,7 @@ env:
   IGNORE_RANGE: 0 # Unit meter
   SAVE_DATA_IN_GITHUB_CACHE: false # if you deploy in the vercal, check the README
   DATA_CACHE_PREFIX: 'track_data'
-  BUILD_GH_PAGES: true # If you do not need GitHub Page please set it to `false`
+  # Deployment is handled by gh-pages.yml via its `workflow_run` trigger.
 
 jobs:
   sync:
@@ -236,12 +236,9 @@ jobs:
           git commit -m 'Add new workouts' || echo "nothing to commit"
           git push || echo "nothing to push"
 
-  publish_github_pages:
-    if: needs.sync.result == 'success' && vars.BUILD_GH_PAGES != 'false'
-    name: Build and publish Github Pages
-    uses: ./.github/workflows/gh-pages.yml
-    with:
-      save_data_in_github_cache: false
-      data_cache_prefix: 'track_data'
-    needs:
-      - sync
+  # Deployment is NOT triggered here on purpose:
+  # 1. This job used to call `uses: ./.github/workflows/gh-pages.yml`, which makes the
+  #    whole workflow fail at startup ("workflow file issue") on forks.
+  # 2. Commits pushed with the default GITHUB_TOKEN do not trigger other workflows,
+  #    so gh-pages.yml listens to this workflow via its own `workflow_run` trigger.
+  # See .github/workflows/gh-pages.yml -> on.workflow_run.
