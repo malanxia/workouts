@@ -98,9 +98,11 @@ jobs:
         run: pnpm install
       - name: Build
         env:
-          REPO_NAME: ${{ github.event.repository.name }}
           VITE_MAPBOX_TOKEN: ${{ secrets.MAPBOX_TOKEN }}
-        run: PATH_PREFIX=/$REPO_NAME pnpm build
+        # No PATH_PREFIX: production builds emit relative asset URLs, so the same
+        # artifact works at the custom-domain root (https://malanxia.com/) and at
+        # the github.io project subpath (/workouts/).
+        run: pnpm build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
