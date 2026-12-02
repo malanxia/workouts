@@ -34734,5 +34734,37 @@
 "elevation_gain": null,
 "source": "xunji",
 "streak": 5
+},
+{
+"run_id": 101796131281977,
+"name": "\u5f15\u4f53\u5411\u4e0a",
+"distance": 0.0,
+"moving_time": "0:43:17",
+"type": "Workout",
+"start_date": "2026-12-01 21:21:23",
+"start_date_local": "2026-12-01 21:21:23",
+"location_country": "",
+"summary_polyline": "",
+"average_heartrate": null,
+"average_speed": 0.0,
+"elevation_gain": null,
+"source": "xunji",
+"streak": 1
+},
+{
+"run_id": 101796134624042,
+"name": "\u6df1\u8e72",
+"distance": 0.0,
+"moving_time": "0:23:15",
+"type": "Workout",
+"start_date": "2026-12-01 22:17:05",
+"start_date_local": "2026-12-01 22:17:05",
+"location_country": "",
+"summary_polyline": "",
+"average_heartrate": null,
+"average_speed": 0.0,
+"elevation_gain": null,
+"source": "xunji",
+"streak": 1
 }
 ]
