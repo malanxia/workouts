@@ -36,6 +36,27 @@ TIMESTAMP_THRESHOLD_IN_DECISECOND = 3_600_000  # Threshold for target timestamp 
 # If your points need trans from gcj02 to wgs84 coordinate which use by Mapbox
 TRANS_GCJ02_TO_WGS84 = True
 
+# Records whose detail payload permanently fails to parse (e.g. old entries
+# whose decoded GPS point list is empty) are remembered here so later syncs
+# skip them instead of re-downloading and re-failing on every single run.
+SKIP_IDS_FILE = os.path.join(
+    os.path.dirname(os.path.realpath(__file__)), "keep_skip_ids.json"
+)
+
+
+def load_skip_ids():
+    try:
+        with open(SKIP_IDS_FILE, encoding="utf-8") as f:
+            return set(json.load(f)["ids"])
+    except (FileNotFoundError, json.JSONDecodeError, KeyError, TypeError):
+        return set()
+
+
+def save_skip_ids(skip_ids):
+    with open(SKIP_IDS_FILE, "w", encoding="utf-8") as f:
+        json.dump({"ids": sorted(skip_ids)}, f, indent=2)
+        f.write("\n")
+
 
 def login(session, mobile, password):
     headers = {
@@ -195,22 +216,45 @@ def get_all_keep_tracks(
     s = requests.Session()
     s, headers = login(s, email, password)
     tracks = []
+    skip_ids = load_skip_ids()
     for api in keep_sports_data_api:
         runs = get_to_download_runs_ids(s, headers, api)
         runs = [run for run in runs if run.split("_")[1] not in old_tracks_ids]
-        print(f"{len(runs)} new keep {api} data to generate")
+        skipped = sum(1 for run in runs if run.split("_")[1] in skip_ids)
+        runs = [run for run in runs if run.split("_")[1] not in skip_ids]
+        print(
+            f"{len(runs)} new keep {api} data to generate"
+            + (f" ({skipped} known-bad skipped)" if skipped else "")
+        )
         old_gpx_ids = os.listdir(GPX_FOLDER)
         old_gpx_ids = [i.split(".")[0] for i in old_gpx_ids if not i.startswith(".")]
         for run in runs:
             print(f"parsing keep id {run}")
             try:
                 run_data = get_single_run_data(s, headers, run, api)
+            except Exception as e:
+                # network-level failure is transient: retry on the next sync,
+                # do NOT add to the skip list
+                print(f"fetch failed for keep id {run}: {e!r}")
+                continue
+            if not run_data:
+                # detail API returned an error response - also transient
+                print(f"fetch failed for keep id {run} (bad response)")
+                continue
+            try:
                 track = parse_raw_data_to_nametuple(
                     run_data, old_gpx_ids, s, with_download_gpx
                 )
-                tracks.append(track)
             except Exception as e:
-                print(f"Something wrong paring keep id {run}" + str(e))
+                # structural defect in the record itself (e.g. empty GPS
+                # payload) - it will never parse, so remember and skip it
+                print(f"Something wrong paring keep id {run}: {e!r} -> skip-listed")
+                skip_ids.add(run.split("_")[1])
+                save_skip_ids(skip_ids)
+                continue
+            if track is not None:
+                tracks.append(track)
+    save_skip_ids(skip_ids)
     return tracks
 
 
