@@ -62,7 +62,12 @@ def load_skip_ids():
 
 def save_skip_ids(skip_ids):
     with open(SKIP_IDS_FILE, "w", encoding="utf-8") as f:
-        json.dump({"_comment": SKIP_IDS_COMMENT, "ids": sorted(skip_ids)}, f, indent=2, ensure_ascii=False)
+        json.dump(
+            {"_comment": SKIP_IDS_COMMENT, "ids": sorted(skip_ids)},
+            f,
+            indent=2,
+            ensure_ascii=False,
+        )
         f.write("\n")
 
 
