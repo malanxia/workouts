@@ -1,5 +1,12 @@
 name: Run Data Sync
 
+# The sync job commits updated data files (data.db, activities.json, GPX) back
+# to the repo. Repos forked/created recently default GITHUB_TOKEN to read-only,
+# which makes that push fail with 403 and the step's `|| echo "nothing to push"`
+# swallows the error, so synced data is silently lost. Be explicit instead.
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   schedule:
