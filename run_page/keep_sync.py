@@ -44,6 +44,14 @@ SKIP_IDS_FILE = os.path.join(
 )
 
 
+SKIP_IDS_COMMENT = (
+    "Keep 记录 ID 跳过清单：这些记录的详情接口返回的 GPS 点列表为空，"
+    "每次同步都解析失败（list index out of range），属 2018 年前后的历史坏数据，"
+    "永远无法导入。同步时跳过它们可节省约 1 分钟的无效请求。"
+    "想重试某条就从 ids 里删掉它。"
+)
+
+
 def load_skip_ids():
     try:
         with open(SKIP_IDS_FILE, encoding="utf-8") as f:
@@ -54,7 +62,7 @@ def load_skip_ids():
 
 def save_skip_ids(skip_ids):
     with open(SKIP_IDS_FILE, "w", encoding="utf-8") as f:
-        json.dump({"ids": sorted(skip_ids)}, f, indent=2)
+        json.dump({"_comment": SKIP_IDS_COMMENT, "ids": sorted(skip_ids)}, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
 
