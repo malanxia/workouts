@@ -35214,5 +35214,21 @@
 "elevation_gain": 98.87000000000035,
 "source": "Keep",
 "streak": 4
+},
+{
+"run_id": 101796480186033,
+"name": "\u5f15\u4f53\u5411\u4e0a",
+"distance": 0.0,
+"moving_time": "1:06:34",
+"type": "Workout",
+"start_date": "2026-12-05 14:16:34",
+"start_date_local": "2026-12-05 14:16:34",
+"location_country": "",
+"summary_polyline": "",
+"average_heartrate": null,
+"average_speed": 0.0,
+"elevation_gain": null,
+"source": "xunji",
+"streak": 5
 }
 ]
