@@ -35312,6 +35312,38 @@
 "streak": 4
 },
 {
+"run_id": 101796994240408,
+"name": "\u5f15\u4f53\u5411\u4e0a",
+"distance": 0.0,
+"moving_time": "0:45:49",
+"type": "Workout",
+"start_date": "2026-12-11 13:04:03",
+"start_date_local": "2026-12-11 13:04:03",
+"location_country": "",
+"summary_polyline": "",
+"average_heartrate": null,
+"average_speed": 0.0,
+"elevation_gain": null,
+"source": "xunji",
+"streak": 5
+},
+{
+"run_id": 101796997117108,
+"name": "\u76f4\u817f\u8de8\u8d8a",
+"distance": 0.0,
+"moving_time": "0:50:16",
+"type": "Workout",
+"start_date": "2026-12-11 13:52:10",
+"start_date_local": "2026-12-11 13:52:10",
+"location_country": "",
+"summary_polyline": "",
+"average_heartrate": null,
+"average_speed": 0.0,
+"elevation_gain": null,
+"source": "xunji",
+"streak": 5
+},
+{
 "run_id": 9223370239875496437,
 "name": "Run from keep",
 "distance": 11085.0,
